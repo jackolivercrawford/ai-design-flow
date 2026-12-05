@@ -1,74 +1,90 @@
 import Link from "next/link";
+import PublicFrame, { Arrow } from "@/components/PublicFrame";
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 px-6 py-16 text-gray-900">
-      <div className="w-full max-w-3xl">
-        <p className="mb-10 text-xl font-bold tracking-tight text-emerald-700">
-          Protosynthetic
-        </p>
-        <p className="text-sm font-semibold uppercase tracking-widest text-emerald-700">
-          From questions to a working idea
-        </p>
-        <h1 className="mt-5 max-w-2xl text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">
-          Make the thinking behind a prototype visible.
-        </h1>
-        <p className="mt-6 max-w-xl text-lg leading-relaxed text-gray-600">
-          Follow one idea from a design prompt through questions, clear
-          requirements, and two interactive prototype versions.
-        </p>
-        <div className="mt-9 flex flex-wrap gap-4">
-          <Link
-            href="/demo"
-            className="rounded-xl bg-emerald-700 px-6 py-4 font-medium text-white hover:bg-emerald-800"
-          >
-            Explore an example
-          </Link>
-          <Link
-            href="/create"
-            className="rounded-xl border border-gray-300 bg-white px-6 py-4 font-medium hover:border-emerald-600"
-          >
-            Create your own
-          </Link>
+    <PublicFrame page="home">
+      <section className="ps-home">
+        <div className="ps-home-intro">
+          <p className="ps-kicker">AI-assisted design</p>
+          <h1 className="ps-display">
+            From a brief to a <em>working prototype.</em>
+          </h1>
+          <p className="ps-lede">
+            Bring a rough idea. Answer three questions shaped by your brief and see how your answers
+            become requirements and an interface you can try.
+          </p>
+          <div className="ps-actions">
+            <Link href="/trial" className="ps-button">
+              Try your own brief <Arrow />
+            </Link>
+            <Link href="/demo" className="ps-link">
+              Explore an example <Arrow />
+            </Link>
+          </div>
+          <p className="ps-note">One guided trial. No account needed.</p>
         </div>
-        <p className="mt-4 text-sm text-gray-500">
-          The prepared example is open to everyone. Live AI generation requires
-          an access code.
-        </p>
-        <div className="mt-14 grid gap-6 border-t border-gray-200 pt-8 sm:grid-cols-3">
-          {[
-            [
-              "01",
-              "Ask better questions",
-              "Explore the choices that shape an interface.",
-            ],
-            [
-              "02",
-              "Connect the requirements",
-              "See how each answer becomes a design decision.",
-            ],
-            [
-              "03",
-              "Try the prototype",
-              "Compare versions and take the code with you.",
-            ],
-          ].map(([number, title, detail]) => (
-            <div key={number}>
-              <p className="text-sm font-medium text-emerald-700">{number}</p>
-              <h2 className="mt-2 font-semibold">{title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-gray-600">
-                {detail}
-              </p>
+        <Link href="/demo" className="ps-exhibit" aria-label="Explore the Focus Room prepared example">
+          <div className="ps-proof">
+            <div className="ps-proof-caption">
+              <span>Prepared example</span>
+              <span>Focus Room</span>
             </div>
-          ))}
-        </div>
-        <Link
-          href="/qna"
-          className="mt-8 inline-block text-sm text-emerald-700 underline"
-        >
-          Continue previous session
+            <div className="ps-specimen" aria-hidden="true">
+              <div className="ps-specimen-name">
+                <span className="ps-mini-mark" />
+                focus room
+              </div>
+              <strong>
+                Make room for
+                <br />
+                good work.
+              </strong>
+              <div className="ps-meter-detail">
+                <span>Daily progress</span>
+                <span>1 of 3 complete</span>
+              </div>
+              <div className="ps-meter">
+                <i />
+              </div>
+              <div className="ps-mini-task completed">
+                <i>✓</i>
+                <span>Plan the launch</span>
+              </div>
+              <div className="ps-mini-task">
+                <i />
+                <span>Draft the story</span>
+              </div>
+              <div className="ps-mini-task">
+                <i />
+                <span>Make time to explore</span>
+              </div>
+            </div>
+          </div>
+          <div className="ps-exhibit-caption">
+            <span>A daily planner for creative work</span>
+            <Arrow />
+          </div>
         </Link>
-      </div>
-    </main>
+      </section>
+      <section className="ps-home-trace" aria-labelledby="home-trace">
+        <div>
+          <p className="ps-kicker">Inside the example</p>
+          <h2 className="ps-heading" id="home-trace">
+            How an answer shapes the design.
+          </h2>
+        </div>
+        <div className="ps-trace-quote">
+          <p className="ps-label">One answer</p>
+          <blockquote>
+            “Choose three priorities. Keep the list short and make completed work visible.”
+          </blockquote>
+        </div>
+        <div className="ps-trace-result">
+          <p className="ps-label">Its requirement</p>
+          <p>Show three priorities with reversible completion controls.</p>
+        </div>
+      </section>
+    </PublicFrame>
   );
 }

@@ -81,10 +81,7 @@ test("prepared example is interactive without API calls or session storage acces
   await expect(
     frame.getByRole("heading", { name: "Make room for good work." }),
   ).toBeVisible();
-  await expect(page.locator("main")).toHaveCSS(
-    "background-color",
-    "rgb(249, 250, 251)",
-  );
+  await expect(page.getByRole("link", { name: "Try a brief" })).toHaveAttribute("href", "/trial");
   await page.screenshot({
     path: "test-results/demo-desktop.png",
     fullPage: true,

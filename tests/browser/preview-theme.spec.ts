@@ -31,6 +31,7 @@ test("DaisyUI prototypes retain all supplied theme colors inside the isolated do
     </main>;
   }
   export default ThemeFixture;`;
+  await page.goto("/");
   await page.setContent(
     '<iframe title="Themed prototype" sandbox="allow-scripts" style="width:100%;height:600px"></iframe>',
   );

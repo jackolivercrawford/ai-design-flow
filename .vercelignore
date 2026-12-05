@@ -1,0 +1,8 @@
+.env*
+.vercel/
+test-results/
+playwright-report/
+*.tsbuildinfo
+attached_assets/
+Concept.txt
+codebase.txt

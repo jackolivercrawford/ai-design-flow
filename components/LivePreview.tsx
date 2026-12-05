@@ -1,17 +1,19 @@
 import { useMemo } from "react";
 import type { MockupVersion } from "@/types";
-import { previewDocument } from "@/lib/preview-document";
+import { previewDocument, trialPreviewDocument } from "@/lib/preview-document";
 
 export default function LivePreview({
   code,
   colorScheme,
+  trial = false,
 }: {
   code: string;
   colorScheme?: MockupVersion["mockupData"]["colorScheme"];
+  trial?: boolean;
 }) {
   const document = useMemo(
-    () => previewDocument(code, colorScheme),
-    [code, colorScheme],
+    () => trial ? trialPreviewDocument(code) : previewDocument(code, colorScheme),
+    [code, colorScheme, trial],
   );
   return (
     <iframe

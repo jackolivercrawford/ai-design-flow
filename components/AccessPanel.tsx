@@ -38,13 +38,13 @@ export default function AccessPanel({
   }
   return (
     <section className="w-full max-w-lg rounded-2xl border border-emerald-100 bg-white p-8 shadow-sm">
-      <p className="text-sm font-medium text-emerald-700">Live generation</p>
+      <p className="text-sm font-medium text-emerald-700">Private editor</p>
       <h1 className="mt-2 text-2xl font-semibold text-gray-900">
-        Create your own
+        Unlock the full editor
       </h1>
       <p className="mt-3 text-gray-600">
-        Enter your access code to use AI generation. Your saved work stays on
-        this browser. Unlocking does not retry a previous request.
+        Enter your access code to open the full interview and version editor.
+        Your saved work stays on this browser.
       </p>
       <form onSubmit={submit} className="mt-6 space-y-4">
         <label
@@ -77,10 +77,10 @@ export default function AccessPanel({
         </button>
       </form>
       <Link
-        href="/demo"
+        href="/trial"
         className="mt-5 inline-block text-sm text-emerald-700 underline"
       >
-        Explore the prepared example
+        Try your own brief
       </Link>
     </section>
   );

@@ -1,17 +1,21 @@
 "use client";
+
 import { useState } from "react";
-import Link from "next/link";
-import CanvasTree from "@/components/CanvasTree";
+import PublicFrame from "@/components/PublicFrame";
 import LivePreview from "@/components/LivePreview";
-import {
-  samplePrompt,
-  sampleTree,
-  sampleRequirements,
-  sampleVersions,
-} from "@/lib/demo";
+import { samplePrompt, sampleTree, sampleRequirements, sampleVersions } from "@/lib/demo";
 import { previewDocument } from "@/lib/preview-document";
+import type { QANode } from "@/types";
 
 const tabs = ["Questions", "Requirements", "Prototype", "Code"] as const;
+
+function flatten(nodes: QANode[], parent?: number): { node: QANode; parent?: number }[] {
+  return nodes.flatMap((node) => [{ node, parent }, ...flatten(node.children, node.questionNumber)]);
+}
+const questions = flatten(sampleTree.children).sort(
+  (a, b) => a.node.questionNumber! - b.node.questionNumber!,
+);
+
 function download(name: string, text: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const anchor = document.createElement("a");
@@ -20,200 +24,172 @@ function download(name: string, text: string, type: string) {
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
 export default function Demo() {
   const [tab, setTab] = useState<(typeof tabs)[number]>("Questions");
   const [versionId, setVersionId] = useState("sample-v2");
   const version = sampleVersions.find((item) => item.id === versionId)!;
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-6 text-gray-900 sm:px-8">
-      <div className="mx-auto max-w-6xl">
-        <nav className="flex items-center justify-between gap-4">
-          <Link href="/" className="font-bold text-emerald-700">
-            Protosynthetic
-          </Link>
-          <Link href="/create" className="text-sm text-emerald-700 underline">
-            Create your own
-          </Link>
-        </nav>
-        <header className="py-10">
-          <p className="text-sm font-medium text-emerald-700">
-            Prepared example · Focus room
-          </p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-            A little room to focus
-          </h1>
-          <p className="mt-3 max-w-2xl text-gray-600">
-            A daily planning concept, from the first question to a working
-            prototype.
-          </p>
-        </header>
-        <section className="mb-7 rounded-xl border border-emerald-100 bg-emerald-50 p-5">
-          <h2 className="text-sm font-semibold text-emerald-900">
-            The design prompt
-          </h2>
-          <p className="mt-2 max-w-3xl text-emerald-950">{samplePrompt}</p>
-        </section>
-        <div
-          role="tablist"
-          aria-label="Explore the example"
-          className="flex gap-1 overflow-x-auto border-b border-gray-200"
-        >
-          {tabs.map((label) => (
-            <button
-              key={label}
-              role="tab"
-              id={`tab-${label}`}
-              aria-selected={tab === label}
-              aria-controls={`panel-${label}`}
-              tabIndex={tab === label ? 0 : -1}
-              onKeyDown={(event) => {
-                const index = tabs.indexOf(label);
-                const next =
-                  event.key === "ArrowRight"
-                    ? (index + 1) % tabs.length
-                    : event.key === "ArrowLeft"
-                      ? (index + tabs.length - 1) % tabs.length
-                      : event.key === "Home"
-                        ? 0
-                        : event.key === "End"
-                          ? tabs.length - 1
-                          : -1;
-                if (next >= 0) {
-                  event.preventDefault();
-                  setTab(tabs[next]);
-                  document.getElementById(`tab-${tabs[next]}`)?.focus();
+    <PublicFrame page="demo">
+      <header className="ps-intro">
+        <p className="ps-kicker">Prepared example · Focus Room</p>
+        <h1 className="ps-display">A little room to focus</h1>
+        <p className="ps-lede">
+          Follow a daily planner from its first question to the working interface. Explore the decisions,
+          compare two versions, or take the code with you.
+        </p>
+      </header>
+      <section className="ps-prompt">
+        <h2 className="ps-label">The design prompt</h2>
+        <p>{samplePrompt}</p>
+      </section>
+      <div role="tablist" aria-label="Explore the example" className="ps-tabs">
+        {tabs.map((label, index) => (
+          <button
+            key={label}
+            role="tab"
+            id={`tab-${label}`}
+            aria-selected={tab === label}
+            aria-controls={`panel-${label}`}
+            tabIndex={tab === label ? 0 : -1}
+            onKeyDown={(event) => {
+              const next = {
+                ArrowRight: (index + 1) % tabs.length,
+                ArrowLeft: (index + tabs.length - 1) % tabs.length,
+                Home: 0,
+                End: tabs.length - 1,
+              }[event.key];
+              if (next !== undefined) {
+                event.preventDefault();
+                setTab(tabs[next]);
+                document.getElementById(`tab-${tabs[next]}`)?.focus();
+              }
+            }}
+            onClick={() => setTab(label)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <section
+        role="tabpanel"
+        id={`panel-${tab}`}
+        aria-labelledby={`tab-${tab}`}
+        className="ps-demo-panel"
+      >
+        {tab === "Questions" && (
+          <div className="ps-sheet ps-demo-questions">
+            <h2 className="ps-subtitle">The interview</h2>
+            <ol>
+              {questions.map(({ node, parent }) => (
+                <li className="ps-record" key={node.id}>
+                  <span className="ps-step-num">Q{node.questionNumber}</span>
+                  <div>
+                    {parent && <p className="ps-label">Follow-up to Q{parent}</p>}
+                    <strong>{node.question}</strong>
+                    <p>{node.answer}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+        {tab === "Requirements" && (
+          <div className="ps-sheet ps-demo-questions">
+            <div className="ps-panel-header">
+              <h2 className="ps-subtitle">Design requirements</h2>
+              <button
+                className="ps-textlink"
+                onClick={() =>
+                  download(
+                    "focus-room-requirements.json",
+                    JSON.stringify(sampleRequirements, null, 2),
+                    "application/json",
+                  )
                 }
-              }}
-              onClick={() => setTab(label)}
-              className={`whitespace-nowrap border-b-2 px-5 py-3 text-sm font-medium ${tab === label ? "border-emerald-700 text-emerald-800" : "border-transparent text-gray-600 hover:text-gray-900"}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <section
-          role="tabpanel"
-          id={`panel-${tab}`}
-          aria-labelledby={`tab-${tab}`}
-          className="mt-6"
-        >
-          {tab === "Questions" && (
-            <div className="rounded-xl border border-gray-200 bg-white p-5 sm:p-8">
-              <p className="mb-6 text-sm text-gray-500">
-                Five answered questions connect the audience, experience, and
-                refinements.
-              </p>
-              <CanvasTree node={sampleTree} />
+              >
+                Download requirements
+              </button>
             </div>
-          )}
-          {tab === "Requirements" && (
-            <>
-              <div className="mb-5 flex justify-end">
+            <ul className="ps-requirements">
+              {Object.values(sampleRequirements.categories).map((category) => (
+                <li key={category.title}>
+                  <h3 className="font-semibold">{category.title}</h3>
+                  {category.requirements.map((requirement) => {
+                    const source = questions.find(
+                      ({ node }) => node.id === requirement.sourceDetails?.questionId,
+                    )?.node;
+                    return (
+                      <div key={requirement.id}>
+                        <p>{requirement.text}</p>
+                        {source && (
+                          <details className="ps-source">
+                            <summary>Read answer {source.questionNumber}</summary>
+                            <blockquote>
+                              <strong>{source.question}</strong>
+                              {source.answer}
+                            </blockquote>
+                          </details>
+                        )}
+                      </div>
+                    );
+                  })}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {(tab === "Prototype" || tab === "Code") && (
+          <>
+            <div className="ps-demo-controls">
+              <label>
+                Prototype version
+                <select value={versionId} onChange={(event) => setVersionId(event.target.value)}>
+                  {sampleVersions.map((item) => (
+                    <option value={item.id} key={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="ps-downloads">
                 <button
-                  className="text-sm text-emerald-700 underline"
+                  className="ps-textlink"
+                  onClick={() =>
+                    download(`focus-room-${version.id}.tsx`, version.mockupData.code, "text/plain")
+                  }
+                >
+                  Download code
+                </button>
+                <button
+                  className="ps-textlink"
                   onClick={() =>
                     download(
-                      "focus-room-requirements.json",
-                      JSON.stringify(sampleRequirements, null, 2),
-                      "application/json",
+                      `focus-room-${version.id}.html`,
+                      previewDocument(version.mockupData.code, version.mockupData.colorScheme),
+                      "text/html",
                     )
                   }
                 >
-                  Download requirements
+                  Download HTML
                 </button>
               </div>
-              <div className="grid gap-4 md:grid-cols-2">
-                {Object.values(sampleRequirements.categories).map(
-                  (category) => (
-                    <article
-                      key={category.title}
-                      className="rounded-xl border border-gray-200 bg-white p-6"
-                    >
-                      <h2 className="font-semibold">{category.title}</h2>
-                      {category.requirements.map((requirement) => (
-                        <div key={requirement.id}>
-                          <p className="mt-3 leading-relaxed text-gray-600">
-                            {requirement.text}
-                          </p>
-                          <p className="mt-3 text-xs text-emerald-700">
-                            From answered question:{" "}
-                            {requirement.sourceDetails?.questionId}
-                          </p>
-                        </div>
-                      ))}
-                    </article>
-                  ),
-                )}
+            </div>
+            <p className="ps-caption">
+              {version.mockupData.features.join(" · ")}. Downloaded previews need an internet connection.
+            </p>
+            {tab === "Prototype" ? (
+              <div className="ps-preview-box">
+                <LivePreview key={version.id} {...version.mockupData} />
               </div>
-            </>
-          )}
-          {(tab === "Prototype" || tab === "Code") && (
-            <>
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-                <label className="flex max-w-full flex-col gap-2 text-sm font-medium sm:flex-row sm:items-center">
-                  Prototype version
-                  <select
-                    value={versionId}
-                    onChange={(event) => setVersionId(event.target.value)}
-                    className="max-w-full rounded-lg border border-gray-300 bg-white px-3 py-2"
-                  >
-                    {sampleVersions.map((item) => (
-                      <option value={item.id} key={item.id}>
-                        {item.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <div className="flex gap-5 text-sm text-emerald-700">
-                  <button
-                    className="underline"
-                    onClick={() =>
-                      download(
-                        `focus-room-${version.id}.tsx`,
-                        version.mockupData.code,
-                        "text/plain",
-                      )
-                    }
-                  >
-                    Download code
-                  </button>
-                  <button
-                    className="underline"
-                    onClick={() =>
-                      download(
-                        `focus-room-${version.id}.html`,
-                        previewDocument(
-                          version.mockupData.code,
-                          version.mockupData.colorScheme,
-                        ),
-                        "text/html",
-                      )
-                    }
-                  >
-                    Download HTML
-                  </button>
-                </div>
-              </div>
-              <p className="mb-4 text-sm text-gray-500">
-                {version.mockupData.features.join(" · ")}. Downloaded previews
-                need an internet connection.
-              </p>
-              {tab === "Prototype" ? (
-                <div className="h-[780px] overflow-hidden rounded-xl border border-gray-200 bg-white">
-                  <LivePreview key={version.id} {...version.mockupData} />
-                </div>
-              ) : (
-                <pre className="max-h-[780px] overflow-auto rounded-xl bg-gray-900 p-6 text-sm leading-relaxed text-gray-100">
-                  <code>{version.mockupData.code}</code>
-                </pre>
-              )}
-            </>
-          )}
-        </section>
-        <p className="py-8 text-sm text-gray-500">
-          Exploring this example won’t change your saved sessions.
-        </p>
-      </div>
-    </main>
+            ) : (
+              <pre className="ps-code">
+                <code>{version.mockupData.code}</code>
+              </pre>
+            )}
+          </>
+        )}
+      </section>
+    </PublicFrame>
   );
 }

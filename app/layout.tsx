@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Protosynthetic",
-  description: "Every Possibility",
+  description: "Explore how a design brief becomes a branching interview, linked requirements and a working prototype.",
   icons: {
     icon: "/Subtract.png",
   },

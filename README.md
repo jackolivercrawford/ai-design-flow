@@ -9,7 +9,7 @@ A prototype that turns an ambiguous design brief into structured requirements an
 
 You start with a brief. Protosynthetic asks questions about it, and each answer opens the next questions in a tree, so the requirements grow out of the brief rather than a fixed form. The prototype explored breadth-first and depth-first questioning, suggested answers, version comparison and live previews, and it generates interface concepts from the finished requirements.
 
-The public sample is prepared content: a finished interview with its requirements, prototype versions and code. It is not a live generation. Live generation sits behind an access code.
+The prepared example at `/demo` opens a saved interview with requirements, two prototype versions and code. The public trial at `/trial` accepts a brief and asks three adaptive questions. Each resulting requirement points back to its answer. Visitors can try the resulting prototype in an isolated preview. The longer editor at `/create` uses an access code.
 
 ## How it was built
 
@@ -18,7 +18,7 @@ Designed and built by Jack Crawford in three weeks in February 2025, with revisi
 ## Stack
 
 - Next.js 15 (App Router), React 19 and TypeScript
-- Anthropic's Claude API for the questions, answer suggestions, requirements and generated interfaces
+- OpenAI and Anthropic SDKs for server-side generation
 - Tailwind CSS and DaisyUI for the generated previews
 
 ## Project layout
@@ -36,9 +36,11 @@ npm install
 npm run dev   # http://localhost:5000
 ```
 
-The prepared sample at `/demo` works without any keys. Live generation needs two values in `.env.local`:
+The prepared sample works without provider credentials. The private editor accepts the following local configuration:
 
 - `ANTHROPIC_API_KEY`
 - `PROTOSYNTHETIC_ACCESS_CODE`: the access code, at least 32 characters
 
 Other scripts: `npm run lint`, `npm run typecheck`, `npm test` and `npm run test:browser`.
+
+Preview and Production use `PROTOSYNTHETIC_DIRECT_OPENAI=1` and the server-side secret `PROTOSYNTHETIC_TRIAL_OPENAI_API_KEY` to call GPT-4.1 mini directly. Both environments bind `BLOB_READ_WRITE_TOKEN` to the same private Vercel Blob store so the public trial has one $25 monthly AI allowance. Conditional writes protect the shared ledger and each visitor’s active step across function instances. The app reserves before generation and reconciles confirmed usage afterward. The prepared example works independently of the provider and budget.

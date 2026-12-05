@@ -1,5 +1,35 @@
 import type { MockupVersion } from "@/types";
 
+const reactUrl = "https://unpkg.com/react@18.3.1/umd/react.production.min.js";
+const reactDomUrl = "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js";
+
+const mountPreview = `class PreviewBoundary extends React.Component {
+  constructor(props) { super(props); this.state = { error: null }; }
+  static getDerivedStateFromError(error) { return { error: error.message }; }
+  render() { return this.state.error ? React.createElement('p', null, 'Preview error: ' + this.state.error) : this.props.children; }
+}
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(PreviewBoundary, null, React.createElement(Component)));`;
+
+export function trialPreviewDocument(code: string) {
+  // The trial generator supplies a plain ES module with a named default export, Prototype.
+  const program = `${code}
+try {
+  const Component = Prototype;
+  ${mountPreview}
+} catch {
+  document.getElementById('root').textContent = 'The prototype could not start. Reload the page to try again.';
+}`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src data: ${reactUrl} ${reactDomUrl}; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Protosynthetic prototype</title>
+<style>body{margin:0;font-family:system-ui,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}</style>
+<script src="${reactUrl}" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script>
+<script src="${reactDomUrl}" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
+</head><body><div id="root" role="main"><p>Loading prototype…</p></div>
+<script type="module" src="data:text/javascript;charset=utf-8,${encodeURIComponent(program.toWellFormed())}"></script>
+</body></html>`;
+}
+
 const themeTokens = {
   primary: "p",
   "primary-focus": "pf",
@@ -65,7 +95,7 @@ export function previewDocument(
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' https://unpkg.com https://cdn.tailwindcss.com; style-src 'unsafe-inline' https://cdn.jsdelivr.net; img-src data: https:; font-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Protosynthetic prototype</title>
 <script src="https://cdn.tailwindcss.com"></script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@2.51.5/dist/full.css">
-<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script><script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script><script src="https://unpkg.com/@babel/standalone@7.26.9/babel.min.js"></script>
+<script src="${reactUrl}"></script><script src="${reactDomUrl}"></script><script src="https://unpkg.com/@babel/standalone@7.26.9/babel.min.js"></script>
 <style>[data-theme="custom"]{${theme}}body{margin:0;font-family:system-ui,sans-serif;color:hsl(var(--bc));background:hsl(var(--b1))}button,input,select{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid hsl(var(--p));outline-offset:3px}</style>
 </head><body><div id="root" role="main"><p style="padding:24px">Loading prototype...</p></div><script>
 function showError(message){document.getElementById('root').textContent='Preview could not load: '+message;}
@@ -74,8 +104,7 @@ try {
 const source=${source};
 const transformed=Babel.transform(source,{filename:'prototype.tsx',presets:['react','typescript']}).code;
 const Component=new Function('React', 'const {useState,useEffect,useRef,useMemo,useCallback,useContext,useReducer}=React;'+transformed+';return __Preview;')(React);
-class PreviewBoundary extends React.Component{constructor(p){super(p);this.state={error:null};}static getDerivedStateFromError(error){return {error:error.message};}render(){return this.state.error?React.createElement('p',null,'Preview error: '+this.state.error):this.props.children;}}
-ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(PreviewBoundary,null,React.createElement(Component)));
+${mountPreview}
 }catch(error){showError(error.message);}
 </script></body></html>`;
 }
